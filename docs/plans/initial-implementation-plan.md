@@ -359,21 +359,21 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] End-to-end test covers a valid signed supported event.
-- [ ] End-to-end test covers invalid signature rejection.
-- [ ] End-to-end test covers unsupported event acknowledgement with no Flow write.
-- [ ] End-to-end lazy-creation test proves create-post precedes create-comment.
-- [ ] Duplicate resend test proves no repeated Flow side effect after completion.
-- [ ] Final Flow failure returns 500 and a subsequent resend can succeed.
-- [ ] Tests use isolated SQLite and mocked Flow egress.
-- [ ] No test depends on a real Flow credential or network call.
+- [x] End-to-end test covers a valid signed supported event.
+- [x] End-to-end test covers invalid signature rejection.
+- [x] End-to-end test covers unsupported event acknowledgement with no Flow write.
+- [x] End-to-end lazy-creation test proves create-post precedes create-comment.
+- [x] Duplicate resend test proves no repeated Flow side effect after completion.
+- [x] Final Flow failure returns 500 and a subsequent resend can succeed.
+- [x] Tests use isolated SQLite and mocked Flow egress.
+- [x] No test depends on a real Flow credential or network call.
 
 **Verification:**
 
-- [ ] Focused end-to-end suite passes.
-- [ ] Full `npm test` passes.
-- [ ] `npm run build` passes.
-- [ ] Test output and fixtures are checked for accidental secrets.
+- [x] Focused end-to-end suite passes.
+- [x] Full `npm test` passes.
+- [x] `npm run build` passes.
+- [x] Test output and fixtures are checked for accidental secrets.
 
 **Dependencies:** Task 6; Integrated Webhook checkpoint complete.
 
