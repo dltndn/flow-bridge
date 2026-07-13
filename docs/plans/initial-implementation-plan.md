@@ -68,22 +68,22 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] Runtime targets Node.js 22 LTS, NestJS 11, and TypeScript 5.
-- [ ] `main.ts` enables raw request bodies and listens on configured `PORT` with default `3000`.
-- [ ] `GET /health` returns 200 without authentication.
-- [ ] Configuration loads through `@nestjs/config` and fails startup for missing required values.
-- [ ] `FLOW_PROJECT_MAP` is validated as a JSON object of string keys and string project IDs.
-- [ ] `DATA_DIR` and `DB_PATH` remain distinct host/application concepts.
-- [ ] `.env.example` contains every documented variable with placeholders and no secrets.
-- [ ] Package scripts provide development start, build, and test commands.
+- [x] Runtime targets Node.js 22 LTS, NestJS 11, and TypeScript 5.
+- [x] `main.ts` enables raw request bodies and listens on configured `PORT` with default `3000`.
+- [x] `GET /health` returns 200 without authentication.
+- [x] Configuration loads through `@nestjs/config` and fails startup for missing required values.
+- [x] `FLOW_PROJECT_MAP` is validated as a JSON object of string keys and string project IDs.
+- [x] `DATA_DIR` and `DB_PATH` remain distinct host/application concepts.
+- [x] `.env.example` contains every documented variable with placeholders and no secrets.
+- [x] Package scripts provide development start, build, and test commands.
 
 **Verification:**
 
-- [ ] Dependency installation succeeds.
-- [ ] `npm run build` succeeds.
-- [ ] Focused configuration tests cover required values, malformed map JSON, and defaults.
-- [ ] HTTP smoke test confirms `GET /health` returns 200.
-- [ ] Secret scan of tracked examples finds no real credential value.
+- [x] Dependency installation succeeds.
+- [x] `npm run build` succeeds.
+- [x] Focused configuration tests cover required values, malformed map JSON, and defaults.
+- [x] HTTP smoke test confirms `GET /health` returns 200.
+- [x] Secret scan of tracked examples finds no real credential value.
 
 **Dependencies:** None
 
@@ -531,4 +531,4 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 - [x] Every task lists routed specs and likely files.
 - [x] Review focus and estimated scope are stated.
 - [x] The plan covers every finalized implementation and test area.
-- [ ] Human has reviewed and approved this written implementation plan.
+- [x] Human has reviewed and approved this written implementation plan.
