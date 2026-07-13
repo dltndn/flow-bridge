@@ -401,25 +401,25 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] Multi-stage Dockerfile uses a Node 22 bookworm-slim base.
-- [ ] Runtime image contains the native dependencies needed by `better-sqlite3` without using Alpine.
-- [ ] Compose injects configuration, publishes the application port, mounts `${DATA_DIR:-./data}` at `/app/data`, and health-checks `GET /health`.
-- [ ] `.dockerignore` excludes dependencies, build output, local data, secrets, and unrelated development artifacts.
-- [ ] README explains prerequisites, `.env` setup, local run, Docker run, tests, health check, and data persistence.
-- [ ] README documents organization-level Gitea webhook configuration and the shared secret.
-- [ ] README documents Flow API key owner project membership and visible author attribution.
-- [ ] README documents 500/manual-resend recovery and accepted crash windows at an operator-appropriate level.
-- [ ] No real credentials or internal secret values appear in tracked files.
+- [x] Multi-stage Dockerfile uses a Node 22 bookworm-slim base.
+- [x] Runtime image contains the native dependencies needed by `better-sqlite3` without using Alpine.
+- [x] Compose injects configuration, publishes the application port, mounts `${DATA_DIR:-./data}` at `/app/data`, and health-checks `GET /health`.
+- [x] `.dockerignore` excludes dependencies, build output, local data, secrets, and unrelated development artifacts.
+- [x] README explains prerequisites, `.env` setup, local run, Docker run, tests, health check, and data persistence.
+- [x] README documents organization-level Gitea webhook configuration and the shared secret.
+- [x] README documents Flow API key owner project membership and visible author attribution.
+- [x] README documents 500/manual-resend recovery and accepted crash windows at an operator-appropriate level.
+- [x] No real credentials or internal secret values appear in tracked files.
 
 **Verification:**
 
-- [ ] `docker compose config` succeeds with safe test values.
-- [ ] Docker image builds.
-- [ ] Compose starts the service and the health check becomes healthy.
-- [ ] SQLite file is created on the mounted host path.
-- [ ] Restart or container replacement preserves the database file.
-- [ ] README commands, paths, and relative links are checked.
-- [ ] `git diff --check` passes.
+- [x] `docker compose config` succeeds with safe test values.
+- [x] Docker image builds.
+- [x] Compose starts the service and the health check becomes healthy.
+- [x] SQLite file is created on the mounted host path.
+- [x] Restart or container replacement preserves the database file.
+- [x] README commands, paths, and relative links are checked.
+- [x] `git diff --check` passes.
 
 **Dependencies:** Task 7.
 

@@ -1,0 +1,31 @@
+services:
+  flow-bridge:
+    build:
+      context: .
+    environment:
+      PORT: "${PORT:-3000}"
+      GITEA_WEBHOOK_SECRET: "${GITEA_WEBHOOK_SECRET:?GITEA_WEBHOOK_SECRET must be set}"
+      FLOW_API_KEY: "${FLOW_API_KEY:?FLOW_API_KEY must be set}"
+      FLOW_BASE_URL: "${FLOW_BASE_URL:-https://api.flow.team}"
+      FLOW_DEFAULT_PROJECT_ID: "${FLOW_DEFAULT_PROJECT_ID:?FLOW_DEFAULT_PROJECT_ID must be set}"
+      FLOW_PROJECT_MAP: "${FLOW_PROJECT_MAP:-{}}"
+      DATA_DIR: "${DATA_DIR:-./data}"
+      DB_PATH: /app/data/flow-bridge.db
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    volumes:
+      - "${DATA_DIR:-./data}:/app/data"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:' + (process.env.PORT || '3000') + '/health')
+          .then((response) => { if (!response.ok) process.exit(1); })
+          .catch(() => process.exit(1))
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
