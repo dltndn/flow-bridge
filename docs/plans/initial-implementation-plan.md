@@ -211,25 +211,25 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] `BridgeEvent` matches the source-of-truth contract and requires thread material for comment events.
-- [ ] Project resolution uses the map first and the default second.
-- [ ] A new thread creates and persists one anchor.
-- [ ] A repeated thread event with an existing mapping performs no Flow write.
-- [ ] A comment with an existing mapping creates only a comment.
-- [ ] A comment without a mapping creates and stores the anchor before creating the comment.
-- [ ] A completed duplicate delivery performs no Flow write.
-- [ ] Delivery completion is stored only after all required Flow work succeeds.
-- [ ] Dispatch operations execute through one global promise chain.
-- [ ] A rejected operation does not break later queued operations.
+- [x] `BridgeEvent` matches the source-of-truth contract and requires thread material for comment events.
+- [x] Project resolution uses the map first and the default second.
+- [x] A new thread creates and persists one anchor.
+- [x] A repeated thread event with an existing mapping performs no Flow write.
+- [x] A comment with an existing mapping creates only a comment.
+- [x] A comment without a mapping creates and stores the anchor before creating the comment.
+- [x] A completed duplicate delivery performs no Flow write.
+- [x] Delivery completion is stored only after all required Flow work succeeds.
+- [x] Dispatch operations execute through one global promise chain.
+- [x] A rejected operation does not break later queued operations.
 
 **Verification:**
 
-- [ ] Unit tests use mocked Flow and isolated SQLite.
-- [ ] Tests cover new thread, repeated thread, existing-thread comment, lazy creation, and duplicate delivery.
-- [ ] Tests cover post failure, comment failure, and no delivery record after failure.
-- [ ] Lazy-path comment failure test confirms the saved anchor is reused on resend.
-- [ ] Deferred promises or equivalent controls prove serialized call ordering.
-- [ ] A failure-followed-by-success test proves queue recovery.
+- [x] Unit tests use mocked Flow and isolated SQLite.
+- [x] Tests cover new thread, repeated thread, existing-thread comment, lazy creation, and duplicate delivery.
+- [x] Tests cover post failure, comment failure, and no delivery record after failure.
+- [x] Lazy-path comment failure test confirms the saved anchor is reused on resend.
+- [x] Deferred promises or equivalent controls prove serialized call ordering.
+- [x] A failure-followed-by-success test proves queue recovery.
 
 **Dependencies:** Tasks 2 and 3; Foundation checkpoint complete.
 

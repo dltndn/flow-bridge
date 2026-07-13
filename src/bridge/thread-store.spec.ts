@@ -210,7 +210,15 @@ describe('ThreadStore', () => {
         ConfigModule.forRoot({
           ignoreEnvFile: true,
           isGlobal: true,
-          load: [() => ({ dbPath: databasePath })],
+          load: [
+            () => ({
+              dbPath: databasePath,
+              flowApiKey: 'test-flow-api-key',
+              flowBaseUrl: 'https://flow.invalid',
+              flowDefaultProjectId: 'default-project',
+              flowProjectMap: {},
+            }),
+          ],
         }),
         BridgeModule,
       ],
