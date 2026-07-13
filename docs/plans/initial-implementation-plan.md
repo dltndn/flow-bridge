@@ -117,25 +117,25 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] `createPost(projectId, title, body)` sends only `title` and `contents` to the documented post endpoint.
-- [ ] `createComment(postId, body)` sends only `contents` to the documented comment endpoint.
-- [ ] Requests include `Content-Type` and `x-flow-api-key` headers.
-- [ ] A call succeeds only for HTTP 2xx with `response.success === true`.
-- [ ] Post creation returns `response.data.postId` through `FlowPostRef`.
-- [ ] Each attempt times out after 10 seconds.
-- [ ] HTTP 429 and 5xx wait one second and retry once.
-- [ ] Other 4xx responses do not retry.
-- [ ] 403 errors include the project-membership hint.
-- [ ] Errors and logs never contain the Flow API key.
+- [x] `createPost(projectId, title, body)` sends only `title` and `contents` to the documented post endpoint.
+- [x] `createComment(postId, body)` sends only `contents` to the documented comment endpoint.
+- [x] Requests include `Content-Type` and `x-flow-api-key` headers.
+- [x] A call succeeds only for HTTP 2xx with `response.success === true`.
+- [x] Post creation returns `response.data.postId` through `FlowPostRef`.
+- [x] Each attempt times out after 10 seconds.
+- [x] HTTP 429 and 5xx wait one second and retry once.
+- [x] Other 4xx responses do not retry.
+- [x] 403 errors include the project-membership hint.
+- [x] Errors and logs never contain the Flow API key.
 
 **Verification:**
 
-- [ ] Unit tests cover exact paths, headers, and minimal bodies.
-- [ ] Tests cover post ID extraction and successful comment validation.
-- [ ] Tests reject 2xx envelopes with `success !== true` and malformed envelopes.
-- [ ] Fake timers or an equivalent technique verify the one-second retry without slowing the suite.
-- [ ] Tests cover 429, 5xx, non-retryable 4xx, timeout, and redaction.
-- [ ] A real Flow write is not performed without explicit user authorization.
+- [x] Unit tests cover exact paths, headers, and minimal bodies.
+- [x] Tests cover post ID extraction and successful comment validation.
+- [x] Tests reject 2xx envelopes with `success !== true` and malformed envelopes.
+- [x] Fake timers or an equivalent technique verify the one-second retry without slowing the suite.
+- [x] Tests cover 429, 5xx, non-retryable 4xx, timeout, and redaction.
+- [x] A real Flow write is not performed without explicit user authorization.
 
 **Dependencies:** Task 1
 
