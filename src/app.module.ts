@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
-import { BridgeModule } from './bridge/bridge.module';
 import { validateConfiguration } from './config/configuration';
 import { HealthController } from './health.controller';
+import { GiteaModule } from './sources/gitea/gitea.module';
 
 @Module({
   imports: [
@@ -12,7 +12,7 @@ import { HealthController } from './health.controller';
       isGlobal: true,
       validate: validateConfiguration,
     }),
-    BridgeModule,
+    GiteaModule,
   ],
   controllers: [HealthController],
 })

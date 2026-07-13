@@ -2,6 +2,7 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -16,6 +17,8 @@ interface GiteaRawRequest {
 
 @Injectable()
 export class GiteaSignatureGuard implements CanActivate {
+  private readonly logger = new Logger(GiteaSignatureGuard.name);
+
   constructor(
     private readonly configuration: ConfigService<AppConfiguration, true>,
   ) {}
@@ -29,7 +32,7 @@ export class GiteaSignatureGuard implements CanActivate {
       !/^(?:[0-9a-fA-F]{2})+$/.test(signature) ||
       !Buffer.isBuffer(request.rawBody)
     ) {
-      throw new UnauthorizedException();
+      return this.reject();
     }
 
     const supplied = Buffer.from(signature, 'hex');
@@ -41,13 +44,18 @@ export class GiteaSignatureGuard implements CanActivate {
       .digest();
 
     if (supplied.length !== expected.length) {
-      throw new UnauthorizedException();
+      return this.reject();
     }
 
     if (!timingSafeEqual(supplied, expected)) {
-      throw new UnauthorizedException();
+      return this.reject();
     }
 
     return true;
+  }
+
+  private reject(): never {
+    this.logger.warn('Rejected Gitea webhook request with invalid signature');
+    throw new UnauthorizedException();
   }
 }

@@ -301,24 +301,24 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] Every supported event uses the exact documented template.
-- [ ] Full name falls back to login when empty.
-- [ ] Optional empty body or review content is omitted.
-- [ ] PR body excerpts, comment excerpts, final title limits, and final content limits are enforced.
-- [ ] Template output remains readable as plain text with visible URLs.
-- [ ] `POST /webhooks/gitea` is protected by the signature guard.
-- [ ] Ignored mapper results return 200 without bridge dispatch.
-- [ ] Valid mapped events dispatch once and return 2xx on success.
-- [ ] Malformed supported payloads return 400.
-- [ ] Bridge or final Flow failure returns 500.
-- [ ] Source, bridge, and Flow module dependencies follow the documented direction.
+- [x] Every supported event uses the exact documented template.
+- [x] Full name falls back to login when empty.
+- [x] Optional empty body or review content is omitted.
+- [x] PR body excerpts, comment excerpts, final title limits, and final content limits are enforced.
+- [x] Template output remains readable as plain text with visible URLs.
+- [x] `POST /webhooks/gitea` is protected by the signature guard.
+- [x] Ignored mapper results return 200 without bridge dispatch.
+- [x] Valid mapped events dispatch once and return 2xx on success.
+- [x] Malformed supported payloads return 400.
+- [x] Bridge or final Flow failure returns 500.
+- [x] Source, bridge, and Flow module dependencies follow the documented direction.
 
 **Verification:**
 
-- [ ] Template tests cover every event, empty optional fields, name fallback, and length boundaries.
-- [ ] Controller tests cover ignored, malformed, successful, and failing dispatch results.
-- [ ] Module compilation test confirms dependencies resolve without circular imports.
-- [ ] `npm run build` succeeds.
+- [x] Template tests cover every event, empty optional fields, name fallback, and length boundaries.
+- [x] Controller tests cover ignored, malformed, successful, and failing dispatch results.
+- [x] Module compilation test confirms dependencies resolve without circular imports.
+- [x] `npm run build` succeeds.
 
 **Dependencies:** Tasks 4 and 5.
 
@@ -344,12 +344,12 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 ### Checkpoint: Integrated Webhook
 
-- [ ] Tasks 4-6 satisfy the task completion policy and have commits.
-- [ ] Mapper and template fixture tests pass.
-- [ ] Bridge serialization and failure tests pass.
-- [ ] Valid signed requests reach mocked Flow through the complete module graph.
-- [ ] Invalid signatures and unsupported events cause no Flow writes.
-- [ ] `npm run build` passes.
+- [x] Tasks 4-6 satisfy the task completion policy and have commits.
+- [x] Mapper and template fixture tests pass.
+- [x] Bridge serialization and failure tests pass.
+- [x] Valid signed requests reach mocked Flow through the complete module graph.
+- [x] Invalid signatures and unsupported events cause no Flow writes.
+- [x] `npm run build` passes.
 
 ## Phase 3: Verification, Packaging, And Acceptance
 

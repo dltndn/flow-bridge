@@ -136,3 +136,79 @@
 
 **Commit:**
 - `This task commit (see git history)`
+
+## Entry: 2026-07-13 Task 6
+
+**Worker context:**
+- Phase: Phase 2: Bridge Core And Gitea Integration
+- Task: Task 6: Add Templates And Integrate The Gitea Webhook
+- Plan: `docs/plans/initial-implementation-plan.md`
+- Source specs reviewed:
+  - `docs/tech-specs/01-product-scope.md`
+  - `docs/tech-specs/02-architecture.md`
+  - `docs/tech-specs/04-gitea-webhook.md`
+  - `docs/tech-specs/06-configuration-and-operations.md`
+  - `docs/tech-specs/07-project-structure-and-extensibility.md`
+- Dependency logs reviewed:
+  - Task 4 and Task 5 entries in `docs/implementaion-logs/phase-2-bridge-core-and-gitea-integration.md`
+
+**What was done:**
+- Added centralized exact Korean Gitea templates for all supported events, login fallback, optional-content omission, visible URLs, and code-point-safe excerpt/final limits.
+- Added the guarded `POST /webhooks/gitea` controller with payload mapping, one bridge dispatch, explicit 200 success, bounded safe logging, and preserved 400/401/500 behavior.
+- Added `GiteaModule` and root application assembly while preserving `sources -> bridge -> flow` and avoiding direct Flow or SQLite access in the source.
+- Added focused template/controller/module tests and a minimal complete-graph signed HTTP test with mocked Flow and in-memory SQLite.
+
+**Why it matters for the next worker:**
+- Task 7 can extend the verified complete module graph with the remaining cross-module resend, lazy-comment, duplicate, malformed, and final-failure scenarios.
+- Operators now receive safe debug/warn/error evidence without raw bodies, signatures, credentials, template content, or underlying external error details.
+
+**Dependency impact:**
+- Task 6 is complete.
+- The Integrated Webhook checkpoint passed and unblocks Phase 3 Task 7.
+
+**Files touched:**
+- `src/app.module.ts`
+- `src/sources/gitea/gitea-signature.guard.ts`
+- `src/sources/gitea/gitea-signature.guard.spec.ts`
+- `src/sources/gitea/gitea-templates.ts`
+- `src/sources/gitea/gitea-templates.spec.ts`
+- `src/sources/gitea/gitea.controller.ts`
+- `src/sources/gitea/gitea.controller.spec.ts`
+- `src/sources/gitea/gitea.module.ts`
+- `test/gitea-webhook.e2e-spec.ts`
+- `docs/plans/initial-implementation-plan.md`
+- `docs/implementaion-logs/phase-2-bridge-core-and-gitea-integration.md`
+
+**Review:**
+- Implementer: `/root/task6_terra` (requested `gpt-5.6-terra`; runtime model `runtime-unverified`)
+- Reviewer: `/root/task6_sol` (requested `gpt-5.6-sol`; runtime model `runtime-unverified`; read-only sandbox unavailable, pre/post repository hashes matched)
+- Initial overall disposition: `blocking findings present`
+- Blocking feedback: UTF-16 code-unit slicing could split astral characters. Resolved with a consistent Unicode code-point truncation policy and mixed Korean/astral boundary tests for every limit.
+- Blocking feedback: Required webhook operational logging was absent. Resolved with generic signature warnings, generic ignored/malformed messages, bounded safe dispatch identifiers, and a fresh 500 exception that prevents unsafe underlying error dumps.
+- Final overall disposition after Terra fix, Root verification, and same-Sol rereview: `no blocking findings`
+- Non-blocking feedback: None
+
+**Verification completed:**
+- [x] Focused Task 6 and signature tests passed 4 suites and 34 tests after remediation.
+- [x] `npm test -- --runInBand` passed 10 suites and 108 tests after remediation.
+- [x] `npm run build` passed after remediation.
+- [x] Logger-spy tests confirmed required levels and absence of synthetic secrets, signatures, raw payload data, private titles, and underlying failure details.
+- [x] Integrated Webhook checkpoint passed 4 suites and 58 focused mapper, template, bridge, and complete-graph tests plus `npm run build`.
+- [x] The complete-graph test proved a locally signed request reached mocked Flow once and invalid-signature and unsupported requests caused no Flow writes.
+- [x] Fixture, whitespace, source dependency, and production-secret scans found no issues.
+
+**Not verified:**
+- [ ] Node.js 22 runtime execution was unavailable; local verification used Node.js 25.6.0.
+- [ ] Not performed: prohibited by user policy. No actual Gitea webhook delivery/configuration, actual Flow request, credential use, external network access, or deployment was attempted; localhost tests prove only the local mocked contract.
+
+**Open risks or follow-ups:**
+- Task 7 must close the remaining complete-graph acceptance gaps without changing production behavior solely for tests.
+- Real Gitea payload variation, Flow rendering, Flow membership, and external connectivity remain rollout-only risks.
+
+**Instructions for the next worker:**
+- Extend `test/gitea-webhook.e2e-spec.ts` with isolated application/database instances and mocked Flow responses.
+- Preserve exact templates, safe logging, raw-body signature handling, global dispatch ordering, and idempotency/failure semantics.
+- Do not use real credentials, actual Gitea/Flow, or external network access.
+
+**Commit:**
+- `This task commit (see git history)`

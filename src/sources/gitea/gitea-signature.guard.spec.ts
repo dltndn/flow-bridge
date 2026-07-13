@@ -1,4 +1,8 @@
-import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import {
+  ExecutionContext,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';
 
@@ -7,6 +11,17 @@ import { GiteaSignatureGuard } from './gitea-signature.guard';
 describe('GiteaSignatureGuard', () => {
   const secret = 'local-test-secret';
   const rawBody = Buffer.from('{ "action": "opened" }');
+  let warn: jest.SpyInstance;
+
+  beforeEach(() => {
+    warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    warn.mockRestore();
+  });
 
   function context(
     signature: string | string[] | undefined,
@@ -52,6 +67,23 @@ describe('GiteaSignatureGuard', () => {
     expect(() => guard().canActivate(context('0'.repeat(64)))).toThrow(
       UnauthorizedException,
     );
+  });
+
+  it('warns safely without exposing signature inputs or raw request data', () => {
+    const privateSignature = 'f'.repeat(64);
+
+    expect(() => guard().canActivate(context(privateSignature))).toThrow(
+      UnauthorizedException,
+    );
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      'Rejected Gitea webhook request with invalid signature',
+    );
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).not.toContain(secret);
+    expect(logged).not.toContain(privateSignature);
+    expect(logged).not.toContain(rawBody.toString('utf8'));
   });
 
   it('rejects a request without captured raw bytes with a safe 401', () => {
