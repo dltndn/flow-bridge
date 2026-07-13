@@ -36,18 +36,6 @@ Root는 애플리케이션 production code, 테스트, fixture, Docker/Compose �
 
 각 Task마다 새 Terra 구현자 한 명과 새 Sol 검토자 한 명을 생성한다. Task 간 에이전트를 재사용하지 마라. 같은 Task의 수정 피드백은 동일한 Terra에게 보내고 재검토는 동일한 Sol에게 요청한다.
 
-Terra 설정은 정확히 다음과 같아야 한다.
-
-- `model: gpt-5.6-terra`
-- `model_reasoning_effort: high`
-- `sandbox: workspace-write`, 부모 sandbox 상속. 더 안전한 프로젝트 정책은 허용한다.
-
-Sol 설정은 정확히 다음과 같아야 한다.
-
-- `model: gpt-5.6-sol`
-- `model_reasoning_effort: high`
-- `sandbox: read-only`
-
 에이전트 생성 환경에서 정확한 모델과 Sol의 read-only sandbox를 실제로 설정하고 확인할 수 없으면 즉시 Goal을 blocker로 중단하라. 프롬프트에 모델명이나 read-only를 적은 것만으로 검증됐다고 간주하지 마라. 다른 모델, Root 자체 구현 또는 Root 자체 검토로 대체하지 마라. 이 제한을 우회하기 위해 새 custom-agent TOML을 만들지 마라.
 
 동시에 두 개의 write-capable Terra를 실행하지 마라. 계획의 선택적 병렬화와 관계없이 Task 1부터 Task 9까지 순차 실행하라. 미래 Task의 구현자를 미리 생성하지 마라. 추가 read-only 탐색 agent는 특정 Task가 실제로 막혔고 사용자가 agent set 확장을 명시적으로 승인한 경우에만 생성할 수 있다.
