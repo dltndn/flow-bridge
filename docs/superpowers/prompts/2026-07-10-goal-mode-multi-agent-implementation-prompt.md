@@ -1,4 +1,4 @@
-/goal `docs/plans/initial-implementation-plan.md`의 Task 1부터 Task 9까지를 의존성 순서대로 완료하라. 각 Task는 정확히 `gpt-5.6-terra` 구현과 `gpt-5.6-sol` 검토 루프, 로컬 검증, 구현 로그·체크박스 갱신, 독립 커밋을 거쳐야 하며, 실제 Gitea·Flow·배포 환경에는 접근하지 않은 채 로컬 증거로 기술적 MVP를 완성하라.
+/goal `docs/plans/initial-implementation-plan.md`의 Task 1부터 Task 9까지를 의존성 순서대로 완료하라. 각 Task는 `gpt-5.6-terra` 구현자와 `gpt-5.6-sol` 검토자를 best-effort로 요청하는 루프, 로컬 검증, 구현 로그·체크박스 갱신, 독립 커밋을 거쳐야 하며, 실제 Gitea·Flow·배포 환경에는 접근하지 않은 채 로컬 증거로 기술적 MVP를 완성하라.
 
 당신은 이 Goal의 Root Goal Coordinator다. Goal을 thread-scoped persistent objective로 취급하고 아래 완료 계약을 모두 감사하기 전에는 완료로 표시하지 마라.
 
@@ -32,11 +32,13 @@ Root는 애플리케이션 production code, 테스트, fixture, Docker/Compose �
 
 가장 작은 안전한 변경만 허용한다. 관련 없는 refactor, 추측성 확장, 후속 Task 선행 구현을 금지한다. 사용자 소유 변경을 수정·삭제·stage·commit하지 마라.
 
-## 정확한 에이전트 구성
+## 에이전트 구성과 best-effort 모델 선택
 
 각 Task마다 새 Terra 구현자 한 명과 새 Sol 검토자 한 명을 생성한다. Task 간 에이전트를 재사용하지 마라. 같은 Task의 수정 피드백은 동일한 Terra에게 보내고 재검토는 동일한 Sol에게 요청한다.
 
-에이전트 생성 환경에서 정확한 모델과 Sol의 read-only sandbox를 실제로 설정하고 확인할 수 없으면 즉시 Goal을 blocker로 중단하라. 프롬프트에 모델명이나 read-only를 적은 것만으로 검증됐다고 간주하지 마라. 다른 모델, Root 자체 구현 또는 Root 자체 검토로 대체하지 마라. 이 제한을 우회하기 위해 새 custom-agent TOML을 만들지 마라.
+각 Terra Task packet에 `gpt-5.6-terra`를, 각 Sol review packet에 `gpt-5.6-sol`을 요청 모델로 명시하라. 에이전트 런타임이 실제 모델 식별자를 반환하면 그 값을 ledger에 기록하라. 반환하지 않으면 실제 모델을 추측하지 말고 `runtime-unverified`로 기록한 뒤 작업을 계속하라. 요청 모델과 실제 모델이 다르거나 확인되지 않았다는 사실만으로 Goal을 blocker 처리하지 마라.
+
+Sol은 review-only 역할로 생성하고 파일 수정, staging, commit을 금지하라. 런타임이 read-only sandbox를 지원하면 사용하되, 지원 여부는 시작 차단 조건이 아니다. 대신 Root는 Sol 실행 직전과 직후의 `HEAD`, `git status --short`, tracked·untracked diff를 비교하여 비변경성을 검증하라. Sol 실행 중 예상하지 않은 변경이 발생하면 해당 review를 무효로 처리하고, 사용자 변경과 안전하게 분리할 수 있는지 확인한 뒤 같은 Sol에게 재검토를 요청하라. 안전한 분리가 불가능하면 Goal을 blocker로 중단하라. Root 자체 구현 또는 Root 자체 검토로 대체하지 마라. 이 제한을 우회하기 위해 새 custom-agent TOML을 만들지 마라.
 
 동시에 두 개의 write-capable Terra를 실행하지 마라. 계획의 선택적 병렬화와 관계없이 Task 1부터 Task 9까지 순차 실행하라. 미래 Task의 구현자를 미리 생성하지 마라. 추가 read-only 탐색 agent는 특정 Task가 실제로 막혔고 사용자가 agent set 확장을 명시적으로 승인한 경우에만 생성할 수 있다.
 
@@ -47,8 +49,8 @@ Root는 애플리케이션 production code, 테스트, fixture, Docker/Compose �
 - active Goal objective
 - 현재 phase와 Task
 - dependency와 preceding checkpoint 상태
-- Terra identity와 확인된 model
-- Sol identity와 확인된 model
+- Terra identity, 요청 model, runtime이 반환한 model 또는 `runtime-unverified`
+- Sol identity, 요청 model, runtime이 반환한 model 또는 `runtime-unverified`, read-only sandbox 사용 여부
 - 최신 local verification 명령과 결과
 - 동일 blocking condition의 feedback-loop 횟수
 - Task commit hash
@@ -91,8 +93,8 @@ Task 1부터 Task 9까지 아래 절차를 반복하라.
 6. Terra가 끝날 때까지 기다린 뒤 요약과 실제 working-tree diff를 검사한다.
 7. Root가 계획의 허용된 local verification을 독립적으로 실행한다.
 8. 구현 또는 검증이 불완전하면 실패 명령, 결과, 기대 계약을 동일한 Terra에게 보내고 6–7을 반복하며, 아래의 별도 pre-review cycle 종료 기준을 적용한다.
-9. 구현과 검증이 준비되면 새 read-only Sol을 생성하고 focused Task diff와 review packet을 전달한다.
-10. Sol의 blocking findings, non-blocking findings 또는 no findings 결과를 기다린다.
+9. 구현과 검증이 준비되면 새 review-only Sol을 생성하고 focused Task diff와 review packet을 전달한다. 가능하면 read-only sandbox를 사용하고, Root는 Sol 실행 전 비변경성 감사 baseline을 기록한다.
+10. Sol의 blocking findings, non-blocking findings 또는 no findings 결과를 기다린 뒤 Root가 Sol 실행 전·후 `HEAD`, working-tree, tracked·untracked diff를 비교한다. Sol이 예상하지 않은 변경을 만들지 않았음이 확인된 경우에만 review 결과를 유효하게 취급한다.
 11. blocking finding은 Root가 저장소와 권위 있는 출처를 기준으로 검증한다. 유효한 finding은 동일한 Terra에게 전달한다. Root가 finding을 invalid로 판단하면 무시하거나 일방적으로 기각하지 말고 판단 근거와 권위 출처를 동일한 Sol에게 보내 재판정을 요청한다. Sol이 overall disposition을 `no blocking findings`로 갱신한 경우에만 진행할 수 있다. Sol이 blocking을 유지하고 source precedence로도 합의할 수 없으면 unresolved review conflict로 Goal을 blocked 처리하고 Root와 Sol 양쪽 근거 및 필요한 사용자 결정을 보고한다.
 12. Terra 수정 후 Terra가 영향받은 검사를 먼저 재실행하고 실제 명령과 결과를 반환하게 한다.
 13. Root도 영향받은 검사를 독립적으로 재검증한 뒤, 수정된 exact diff와 Terra·Root 양쪽의 검증 증거를 동일한 Sol의 재리뷰 packet에 포함한다.
@@ -113,6 +115,7 @@ Task 사이에서 임의로 멈추지 말고 Task 9의 기술 완료 계약까�
 
 각 Terra에게 반드시 다음을 전달하라.
 
+- 요청 모델 `gpt-5.6-terra`; runtime model metadata가 없으면 `runtime-unverified`로 기록할 것
 - 정확한 phase와 Task 번호·이름
 - 계획의 description, acceptance criteria, verification
 - dependencies와 checkpoint 상태
@@ -131,6 +134,8 @@ Terra는 완료 시 변경 파일, 실행한 명령, 각 명령의 실제 결과
 
 Sol에게 다음을 제공하라.
 
+- 요청 모델 `gpt-5.6-sol`; runtime model metadata가 없으면 `runtime-unverified`로 기록할 것
+- review-only 역할, 가능한 경우 read-only sandbox 사용, 파일 수정·staging·commit 금지, Root의 실행 전·후 비변경성 감사
 - 현재 사용자 제약
 - `AGENTS.md`
 - 정확한 Task와 acceptance criteria
@@ -160,9 +165,9 @@ Sol review에서 발생한 동일한 blocking condition별로 별도의 cycle �
 
 같은 condition이 세 번의 완전한 Terra fix → Root verify → same Sol rereview cycle 뒤에도 남으면 즉시 Goal을 blocked로 중단하라. phase와 Task, 정확한 condition, 세 번의 시도와 변경 요약, Root verification과 Sol 재검토 증거, 필요한 사용자 입력 또는 환경 변경을 보고하라.
 
-이를 피하려고 테스트, acceptance criteria, exact model, read-only review, 보안 규칙 또는 외부 서비스 금지를 약화하지 마라.
+이를 피하려고 테스트, acceptance criteria, Sol 비변경성 감사, 보안 규칙 또는 외부 서비스 금지를 약화하지 마라.
 
-정확한 모델 선택 불가, Sol read-only 강제 불가, unresolved source conflict 또는 필수 local 검증을 실행할 수 없는 환경 문제는 안전한 대안을 소진한 뒤 명시적 blocker로 보고하고 완료로 표시하지 마라.
+요청 모델명을 agent packet에 전달할 수 없음, Sol 실행 전·후 비변경성을 감사할 수 없음, unresolved source conflict 또는 필수 local 검증을 실행할 수 없는 환경 문제는 안전한 대안을 소진한 뒤 명시적 blocker로 보고하고 완료로 표시하지 마라. 런타임이 실제 모델 식별자나 read-only sandbox를 제공하지 않는 것 자체는 blocker가 아니다.
 
 ## 검증 및 외부 서비스 정책
 
@@ -280,7 +285,7 @@ Task 9 commit 뒤에는 파일을 변경하지 말고 최종 evidence, Task 1–
 
 반드시 다음을 포함하라.
 
-- Task 1–9 각각의 phase, Task 이름, Terra identity/model, Sol identity/model, commit hash
+- Task 1–9 각각의 phase, Task 이름, Terra identity·요청 model·runtime model 확인 결과, Sol identity·요청 model·runtime model 확인 결과·read-only sandbox 사용 여부, commit hash
 - 실행한 automated verification 명령과 실제 결과
 - Docker build, Compose config/health, persistence, health endpoint, localhost browser 증거
 - 수행하지 않은 모든 실제 Gitea, 실제 Flow, external deployment 검사와 `Not performed: prohibited by user policy`
