@@ -161,21 +161,21 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] Startup creates `threads` and `deliveries` with the exact documented columns and primary keys.
-- [ ] The store can find and insert thread mappings.
-- [ ] The store can find and insert completed deliveries by `(source, deliveryId)`.
-- [ ] Startup removes delivery rows older than 30 days.
-- [ ] Thread rows are not expired.
-- [ ] Database path comes from validated `DB_PATH`.
-- [ ] Tests can use isolated temporary or in-memory SQLite without touching runtime data.
+- [x] Startup creates `threads` and `deliveries` with the exact documented columns and primary keys.
+- [x] The store can find and insert thread mappings.
+- [x] The store can find and insert completed deliveries by `(source, deliveryId)`.
+- [x] Startup removes delivery rows older than 30 days.
+- [x] Thread rows are not expired.
+- [x] Database path comes from validated `DB_PATH`.
+- [x] Tests can use isolated temporary or in-memory SQLite without touching runtime data.
 
 **Verification:**
 
-- [ ] Store tests cover schema creation from an empty database.
-- [ ] Tests cover thread and delivery lookup/insert behavior.
-- [ ] Tests confirm primary-key duplicate behavior.
-- [ ] A time-controlled test verifies 30-day cleanup while preserving recent deliveries and all threads.
-- [ ] `npm run build` succeeds.
+- [x] Store tests cover schema creation from an empty database.
+- [x] Tests cover thread and delivery lookup/insert behavior.
+- [x] Tests confirm primary-key duplicate behavior.
+- [x] A time-controlled test verifies 30-day cleanup while preserving recent deliveries and all threads.
+- [x] `npm run build` succeeds.
 
 **Dependencies:** Task 1
 
@@ -197,11 +197,11 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 ### Checkpoint: Foundation
 
-- [ ] Tasks 1-3 satisfy the task completion policy and have commits.
-- [ ] `npm run build` passes.
-- [ ] Flow client tests pass without external writes.
-- [ ] Store tests pass against isolated SQLite.
-- [ ] Configuration examples contain no secrets.
+- [x] Tasks 1-3 satisfy the task completion policy and have commits.
+- [x] `npm run build` passes.
+- [x] Flow client tests pass without external writes.
+- [x] Store tests pass against isolated SQLite.
+- [x] Configuration examples contain no secrets.
 
 ## Phase 2: Bridge Core And Gitea Integration
 

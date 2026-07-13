@@ -144,3 +144,75 @@
 
 **Commit:**
 - `This task commit (see git history)`
+
+## Entry: 2026-07-13 Task 3
+
+**Worker context:**
+- Phase: Phase 1: Runtime, Flow, And Storage Foundation
+- Task: Task 3: Implement SQLite Thread And Delivery Storage
+- Plan: `docs/plans/initial-implementation-plan.md`
+- Source specs reviewed:
+  - `docs/tech-specs/03-bridge-core-and-storage.md`
+  - `docs/tech-specs/06-configuration-and-operations.md`
+  - `docs/tech-specs/09-risks-and-confirmed-assumptions.md`
+- Dependency logs reviewed:
+  - Task 1 and Task 2 entries in `docs/implementaion-logs/phase-1-runtime-flow-and-storage-foundation.md`
+
+**What was done:**
+- Added direct `better-sqlite3` storage with the exact `threads` and `deliveries` schemas, prepared lookup/insert operations, and duplicate-primary-key propagation.
+- Added deterministic startup cleanup for delivery rows older than 30 days while retaining the exact boundary, recent deliveries, and all thread mappings.
+- Wired the validated `dbPath` through `BridgeModule`, initialized parent directories and schema at application startup, and closed the database through Nest application shutdown hooks.
+- Added isolated in-memory and temporary-file tests and configured existing application tests to use an in-memory database.
+
+**Why it matters for the next worker:**
+- Task 4 can use the narrow `ThreadStore` API for thread identity and completed-delivery idempotency without accessing SQL directly.
+- Startup and shutdown now own the SQLite connection lifecycle; tests do not write the default runtime database path.
+
+**Dependency impact:**
+- Task 3 is complete and satisfies the storage dependency of Task 4.
+- The Foundation checkpoint passed and unblocks Phase 2 Task 4.
+
+**Files touched:**
+- `package.json`
+- `package-lock.json`
+- `src/app.module.ts`
+- `src/main.ts`
+- `src/bridge/bridge.module.ts`
+- `src/bridge/thread-store.ts`
+- `src/bridge/thread-store.spec.ts`
+- `test/set-test-env.ts`
+- `docs/plans/initial-implementation-plan.md`
+- `docs/implementaion-logs/phase-1-runtime-flow-and-storage-foundation.md`
+
+**Review:**
+- Implementer: `/root/task3_terra` (requested `gpt-5.6-terra`; runtime model `runtime-unverified`)
+- Reviewer: `/root/task3_sol` (requested `gpt-5.6-sol`; runtime model `runtime-unverified`; read-only sandbox unavailable, pre/post repository hashes matched)
+- Initial overall disposition: `blocking findings present`
+- Blocking feedback: Nest shutdown hooks were not enabled, so container signals would not invoke the store close lifecycle. Resolved by enabling application shutdown hooks before listen.
+- Non-blocking feedback: Storage test keys encoded PR/issue type segments contrary to the documented Gitea key shape. Resolved by using `gitea:{repository.full_name}:{number}` examples.
+- Final overall disposition after Terra fix, Root verification, and same-Sol rereview: `no blocking findings`
+
+**Verification completed:**
+- [x] `npm install` added `better-sqlite3@12.11.1` and `@types/better-sqlite3@7.6.13` with zero reported vulnerabilities.
+- [x] `npm test -- --runInBand src/bridge/thread-store.spec.ts` passed 6 tests after review remediation.
+- [x] `npm test -- --runInBand` passed 4 suites and 36 tests after review remediation.
+- [x] `npm run build` passed after review remediation.
+- [x] Runtime SQLite artifact scan found no database, journal, WAL, or shared-memory files.
+- [x] Foundation checkpoint reran `npm run build`, 15 Flow-client tests, 6 isolated store tests, and the configuration-example secret scan successfully.
+- [x] `git diff --check` passed before staging.
+
+**Not verified:**
+- [ ] Node.js 22 native `better-sqlite3` execution was unavailable; local verification used Node.js 25.6.0.
+- [ ] Not performed: prohibited by user policy. No actual Gitea connection, Flow request, credential use, deployment, or runtime database was attempted; target-runtime native compatibility remains a packaging/rollout risk.
+
+**Open risks or follow-ups:**
+- Confirm `better-sqlite3` under Node.js 22 and the container filesystem during Tasks 8 and 9.
+- The accepted SQLite/external-Flow crash windows remain unchanged and must be preserved by Task 4 dispatch ordering.
+
+**Instructions for the next worker:**
+- Read this Task 3 entry, Task 2's Flow boundary, and the Task 4 routed specs before implementing dispatch.
+- Preserve global serialization, save an anchor before a lazy-path comment, and record delivery completion only after all required Flow work succeeds.
+- Use only `ThreadStore` and `FlowClient`; do not import source-specific payloads into the bridge core.
+
+**Commit:**
+- `This task commit (see git history)`

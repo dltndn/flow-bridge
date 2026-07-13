@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+import { BridgeModule } from './bridge/bridge.module';
 import { validateConfiguration } from './config/configuration';
 import { HealthController } from './health.controller';
 
@@ -11,6 +12,7 @@ import { HealthController } from './health.controller';
       isGlobal: true,
       validate: validateConfiguration,
     }),
+    BridgeModule,
   ],
   controllers: [HealthController],
 })
