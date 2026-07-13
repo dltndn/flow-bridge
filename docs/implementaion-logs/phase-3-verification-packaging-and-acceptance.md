@@ -137,3 +137,86 @@
 
 **Commit:**
 - `This task commit (see git history)`
+
+## Entry: 2026-07-13 Task 9
+
+**Worker context:**
+- Phase: Phase 3: Verification, Packaging, And Acceptance
+- Task: Task 9: Run MVP Acceptance
+- Plan: `docs/plans/initial-implementation-plan.md`
+- Source specs reviewed:
+  - `docs/tech-specs/00-overview.md`
+  - `docs/tech-specs/01-product-scope.md`
+  - `docs/tech-specs/02-architecture.md`
+  - `docs/tech-specs/03-bridge-core-and-storage.md`
+  - `docs/tech-specs/04-gitea-webhook.md`
+  - `docs/tech-specs/05-flow-api-client.md`
+  - `docs/tech-specs/06-configuration-and-operations.md`
+  - `docs/tech-specs/07-project-structure-and-extensibility.md`
+  - `docs/tech-specs/08-testing-and-mvp-acceptance.md`
+  - `docs/tech-specs/09-risks-and-confirmed-assumptions.md`
+- Dependency logs reviewed:
+  - All Task 1-3 entries in `docs/implementaion-logs/phase-1-runtime-flow-and-storage-foundation.md`
+  - All Task 4-6 entries in `docs/implementaion-logs/phase-2-bridge-core-and-gitea-integration.md`
+  - Task 7 and Task 8 entries above in this Phase 3 log
+
+**What was done:**
+- Ran the complete local automated, build, Compose, image, health, persistence, log-safety, and tracked-secret acceptance workflow from a clean dependency state.
+- Reused the full-module E2E suite to verify supported signed delivery, signature rejection, unsupported and malformed input, lazy anchor creation, duplicate delivery, Flow retry/failure, and successful resend behavior without external services.
+- Built a fresh Node.js 22 image without cache and started it from an empty temporary host directory on a loopback-only port.
+- Replaced the healthy container and proved that the host-mounted SQLite database and a non-secret acceptance marker survived the replacement.
+- Updated only the acceptance checklist and this handoff log; no production code, tests, packaging, fixtures, or runtime configuration changed in Task 9.
+
+**Why it matters for the next worker:**
+- The local technical MVP acceptance gate is complete and reproducible with mocks and test-owned Docker resources.
+- Internal rollout remains blocked on explicit human approval plus separately authorized real Gitea/Flow connectivity, permission, rendering, and recovery checks.
+
+**Dependency impact:**
+- Tasks 1-8 were present as separate completed commits before acceptance began.
+- Task 9 completes the technical plan sequence without changing any earlier module contract or behavior.
+
+**Files touched:**
+- `docs/plans/initial-implementation-plan.md`
+- `docs/implementaion-logs/phase-3-verification-packaging-and-acceptance.md`
+
+**Review:**
+- Implementer: `/root/task9_terra` (requested `gpt-5.6-terra`; runtime model `runtime-unverified`)
+- Reviewer: `/root/task9_sol` (requested `gpt-5.6-sol`; runtime model `runtime-unverified`; read-only sandbox unavailable, Root pre/post repository hashes matched)
+- Overall disposition: `no blocking findings`
+- Blocking feedback: None
+- Non-blocking feedback: Completed duplicate deliveries return the correct idempotent result but do not emit the debug log described by the operations spec. This is observability-only and is deferred to a separately authorized Task 4 follow-up rather than changing accepted behavior during Task 9.
+
+**Verification completed:**
+- [x] Clean dependency installation completed with `npm ci`; the host emitted only the expected Node.js 25 engine warning for a project targeting Node.js 22.
+- [x] `npm test -- --runInBand` passed 10 suites and 115 tests.
+- [x] `npm test -- --runInBand test/gitea-webhook.e2e-spec.ts --verbose` passed 1 suite and 9 named acceptance tests.
+- [x] `npm run build` passed.
+- [x] `docker compose --env-file .env.example config --quiet` and a loopback-only safe-value override both passed.
+- [x] A fresh no-cache image built as `flowbridgetask9final-flow-bridge:latest` with image ID `sha256:9b4f8cd50a8ea70131f71ad396f0f62906be2380b577c14c0887a214863dc2ad`.
+- [x] The final image ran Node.js 22.23.1 with SQLite 3.53.2 and became healthy on `127.0.0.1:43293`; `GET /health` returned `{"status":"ok"}` before and after replacement.
+- [x] The temporary host bind mount created a 20,480-byte `flow-bridge.db`; container ID changed from `5c3a8fca4b64baadae2638cf7fd553f02b9a83ba4746a1ba0b450945cefc263a` to `8d3f1f7b61ea0492af0837cb306c6855a3a1ed85770422f09f2148035b651fb5`, and the `final-marker` count remained `1`.
+- [x] Root and Terra also ran independent preliminary Compose health and persistence checks on separate test-owned ports and data directories.
+- [x] Final tracked private-key, credential-pattern, `.env.example`, implementation-log, log-output, and test-output scans found no real credential or authorization-header value; only `.env.example` is tracked among environment files.
+- [x] Container logs contained routine Nest startup and route messages only and did not expose runtime credentials.
+- [x] `git diff --check` passed, the pre-acceptance working tree was clean, and all final Docker containers, networks, temporary override files, and temporary data directories were removed.
+- [x] Terra briefly started its disposable high-port Compose project with the base all-interface port binding, immediately removed it, and reran the final evidence on a loopback-only override; no non-loopback request, external service access, or deployment occurred.
+
+**Not verified:**
+- [ ] Not performed: prohibited by user policy. No actual Gitea webhook delivery or configuration, actual Flow post/comment write, real credential request or use, external network access, internal-network reachability test, deployment, or rollout was attempted.
+- [ ] Human review and approval for internal rollout were not provided and remain unchecked in the plan.
+
+**Open risks or follow-ups:**
+- Real Gitea payload variation, webhook reachability, reverse-proxy/TLS behavior, and delivery retry behavior remain rollout-only risks.
+- Real Flow project membership, attribution, response variation, visible rendering, and API reachability remain unproven until an explicitly authorized smoke test.
+- The documented accepted crash windows and manual resend/recovery process require operator review before rollout.
+- Host UID/GID hardening remains a deployment-specific bind-mount decision.
+- Add the completed-delivery debug log only through a separately scoped Task 4 observability follow-up, with focused bridge tests and review.
+
+**Instructions for the next worker:**
+- Do not treat local mock evidence as proof of real Gitea or Flow connectivity.
+- Obtain explicit authorization and suitable runtime access before any external smoke write or internal-network test.
+- Have a human review the MVP, deployment environment, Flow membership, TLS/reachability, persistence ownership, and recovery procedure before checking either rollout-approval box.
+- Preserve the one-instance topology and mounted SQLite volume during any authorized internal rollout.
+
+**Commit:**
+- `This task commit (see git history)`

@@ -449,26 +449,26 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] All criteria in `docs/tech-specs/08-testing-and-mvp-acceptance.md` are checked against evidence.
-- [ ] Full tests and build pass from a clean dependency state.
-- [ ] Compose starts from an empty test data directory and becomes healthy.
-- [ ] Supported signed fixture deliveries create the expected mocked post/comment sequence.
-- [ ] Duplicate, unsupported, malformed, invalid-signature, and Flow-failure paths behave as specified.
-- [ ] Persistent SQLite survives container replacement.
-- [ ] Secrets are absent from tracked content, logs, and test output.
+- [x] All criteria in `docs/tech-specs/08-testing-and-mvp-acceptance.md` are checked against evidence.
+- [x] Full tests and build pass from a clean dependency state.
+- [x] Compose starts from an empty test data directory and becomes healthy.
+- [x] Supported signed fixture deliveries create the expected mocked post/comment sequence.
+- [x] Duplicate, unsupported, malformed, invalid-signature, and Flow-failure paths behave as specified.
+- [x] Persistent SQLite survives container replacement.
+- [x] Secrets are absent from tracked content, logs, and test output.
 - [ ] A real Flow post/comment smoke test is run only when the user explicitly authorizes the external writes and supplies suitable runtime access.
-- [ ] Any skipped real Flow or internal Gitea network check is recorded with its reason and rollout implication.
+- [x] Any skipped real Flow or internal Gitea network check is recorded with its reason and rollout implication.
 - [ ] Human review approves the MVP before internal rollout.
 
 **Verification:**
 
-- [ ] `npm test`.
-- [ ] `npm run build`.
-- [ ] `docker compose config`.
-- [ ] Docker image build.
-- [ ] Compose health and persistence smoke checks.
-- [ ] Final tracked-secret scan.
-- [ ] Manual acceptance checklist recorded in the Phase 3 implementation log.
+- [x] `npm test`.
+- [x] `npm run build`.
+- [x] `docker compose config`.
+- [x] Docker image build.
+- [x] Compose health and persistence smoke checks.
+- [x] Final tracked-secret scan.
+- [x] Manual acceptance checklist recorded in the Phase 3 implementation log.
 
 **Dependencies:** Tasks 1-8.
 
@@ -485,11 +485,11 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 ### Checkpoint: Complete MVP
 
-- [ ] Tasks 1-9 satisfy the task completion policy and have commits.
-- [ ] All automated tests and build checks pass.
-- [ ] Docker Compose health and persistence checks pass.
-- [ ] Every skipped external/manual check has a concrete reason and rollout implication.
-- [ ] No tracked or logged secrets are found.
+- [x] Tasks 1-9 satisfy the task completion policy and have commits.
+- [x] All automated tests and build checks pass.
+- [x] Docker Compose health and persistence checks pass.
+- [x] Every skipped external/manual check has a concrete reason and rollout implication.
+- [x] No tracked or logged secrets are found.
 - [ ] Human review approves internal rollout.
 
 ## Parallelization Notes
