@@ -257,24 +257,24 @@ Do not start a dependent task before this policy is satisfied. Use the commit-re
 
 **Acceptance criteria:**
 
-- [ ] Guard reads `X-Gitea-Signature` and verifies HMAC-SHA256 over the raw body.
-- [ ] Missing, malformed, length-mismatched, or incorrect signatures produce 401 without throwing internal errors.
-- [ ] Mapper evaluates the documented conditions in order.
-- [ ] Unsupported events return `null`.
-- [ ] Supported-looking payloads missing required data fail validation.
-- [ ] Thread key is `gitea:{repository.full_name}:{number}` without issue/PR type.
-- [ ] Routing key is `repository.full_name`.
-- [ ] Delivery ID uses `X-Gitea-Delivery` or deterministic raw-body SHA-256 fallback.
-- [ ] Payload types declare only fields used by mapping or templates.
-- [ ] Measured fixtures cover every available supported case without being rewritten to match the implementation.
+- [x] Guard reads `X-Gitea-Signature` and verifies HMAC-SHA256 over the raw body.
+- [x] Missing, malformed, length-mismatched, or incorrect signatures produce 401 without throwing internal errors.
+- [x] Mapper evaluates the documented conditions in order.
+- [x] Unsupported events return `null`.
+- [x] Supported-looking payloads missing required data fail validation.
+- [x] Thread key is `gitea:{repository.full_name}:{number}` without issue/PR type.
+- [x] Routing key is `repository.full_name`.
+- [x] Delivery ID uses `X-Gitea-Delivery` or deterministic raw-body SHA-256 fallback.
+- [x] Payload types declare only fields used by mapping or templates.
+- [x] Measured fixtures cover every available supported case without being rewritten to match the implementation.
 
 **Verification:**
 
-- [ ] Guard tests cover valid, missing, malformed, wrong-length, and incorrect signatures.
-- [ ] Mapper fixture tests cover opened, reopened, merged, unmerged close, reviewer request, all review types, general comment, and unsupported events available in fixtures.
-- [ ] Tests confirm PR and issue-shaped comment inputs share the number-based key rule.
-- [ ] Tests confirm header event names are not required for classification.
-- [ ] Logs and test output expose no webhook secret.
+- [x] Guard tests cover valid, missing, malformed, wrong-length, and incorrect signatures.
+- [x] Mapper fixture tests cover opened, reopened, merged, unmerged close, reviewer request, all review types, general comment, and unsupported events available in fixtures.
+- [x] Tests confirm PR and issue-shaped comment inputs share the number-based key rule.
+- [x] Tests confirm header event names are not required for classification.
+- [x] Logs and test output expose no webhook secret.
 
 **Dependencies:** Tasks 1 and 4.
 
